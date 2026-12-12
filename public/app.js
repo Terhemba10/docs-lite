@@ -2,6 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const views = { login: $('login-view'), list: $('list-view'), editor: $('editor-view') };
+  let filter = 'all';
   const editor = $('editor');
   let me = null;
   let current = null; // { id, role }
@@ -26,6 +27,7 @@
 
   function show(name) {
     for (const [k, el] of Object.entries(views)) el.hidden = k !== name;
+    $('shell').hidden = name === 'login';
     if (name !== 'editor') history.replaceState(null, '', location.pathname);
   }
 
@@ -48,30 +50,50 @@
   $('logout-btn').addEventListener('click', async () => { try { await api('POST', '/api/logout'); } catch { /* ignore */ } me = null; show('login'); });
 
   // ---------- Document list ----------
+  function initials(name) { return String(name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(); }
+
+  function applyFilter() {
+    $('owned-block').hidden = filter === 'shared';
+    $('shared-block').hidden = filter === 'owned';
+    $('list-title').textContent = filter === 'owned' ? 'My documents' : filter === 'shared' ? 'Shared with me' : 'All documents';
+    document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+  }
+  document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', async () => {
+    filter = b.dataset.filter;
+    try { await showList(); } catch (err) { fail(err); }
+  }));
+
   async function showList() {
     await flushSave();
     const { owned, shared } = await api('GET', '/api/docs');
     $('who').textContent = `${me.name} (${me.email})`;
+    $('who-name').textContent = me.name; $('who-email').textContent = me.email; $('avatar').textContent = initials(me.name);
+    $('count-all').textContent = owned.length + shared.length; $('count-owned').textContent = owned.length; $('count-shared').textContent = shared.length;
     const ol = $('owned-list'); ol.replaceChildren();
-    if (!owned.length) ol.append(el('li', { textContent: 'No documents yet. Create one or upload a file.' }));
+    if (!owned.length) ol.append(el('li', { className: 'empty', textContent: 'No documents yet. Create one or upload a .txt or .md file.' }));
     for (const d of owned) {
-      const del = el('button', { textContent: 'Delete', title: 'Delete document' });
+      const del = el('button', { textContent: 'Delete', title: 'Delete document', className: 'ghost' });
       del.addEventListener('click', async (ev) => {
         ev.stopPropagation();
         if (!confirm(`Delete "${d.title}"? This also removes it for anyone it is shared with.`)) return;
         try { await api('DELETE', `/api/docs/${d.id}`); await showList(); } catch (err) { fail(err); }
       });
-      const li = el('li', { className: 'open' }, el('span', { className: 'name', textContent: d.title }), el('span', { className: 'muted', textContent: fmtDate(d.updated_at) }), del);
+      const li = el('li', { className: 'open' }, el('span', { className: 'ico' }),
+        el('span', { className: 'text' }, el('span', { className: 'name', textContent: d.title }), el('span', { className: 'muted', textContent: `Edited ${fmtDate(d.updated_at)}` })),
+        el('span', { className: 'badge', textContent: 'Owner' }), del);
       li.addEventListener('click', () => openDoc(d.id));
       ol.append(li);
     }
     const sl = $('shared-list'); sl.replaceChildren();
-    if (!shared.length) sl.append(el('li', { textContent: 'Nothing has been shared with you yet.' }));
+    if (!shared.length) sl.append(el('li', { className: 'empty', textContent: 'Nothing has been shared with you yet.' }));
     for (const d of shared) {
-      const li = el('li', { className: 'open' }, el('span', { className: 'name', textContent: d.title }), el('span', { className: 'muted', textContent: `from ${d.owner_name}` }), el('span', { className: `badge ${d.role}`, textContent: d.role === 'edit' ? 'Can edit' : 'View only' }));
+      const li = el('li', { className: 'open' }, el('span', { className: 'ico' }),
+        el('span', { className: 'text' }, el('span', { className: 'name', textContent: d.title }), el('span', { className: 'muted', textContent: `From ${d.owner_name} · edited ${fmtDate(d.updated_at)}` })),
+        el('span', { className: `badge ${d.role}`, textContent: d.role === 'edit' ? 'Can edit' : 'View only' }));
       li.addEventListener('click', () => openDoc(d.id));
       sl.append(li);
     }
+    applyFilter();
     show('list');
   }
 
@@ -158,7 +180,7 @@
       rm.addEventListener('click', async () => {
         try { const r = await api('DELETE', `/api/docs/${current.id}/share/${s.user_id}`); current.shares = r.shares; renderShares(); } catch (err) { fail(err); }
       });
-      ul.append(el('li', {}, el('span', { className: 'name', textContent: `${s.name} (${s.email})` }), el('span', { className: `badge ${s.role}`, textContent: s.role === 'edit' ? 'Can edit' : 'Can view' }), rm));
+      ul.append(el('li', {}, el('span', { className: 'avatar', textContent: initials(s.name) }), el('span', { className: 'text' }, el('span', { className: 'name', textContent: s.name }), el('span', { className: 'muted', textContent: s.email })), el('span', { className: `badge ${s.role}`, textContent: s.role === 'edit' ? 'Can edit' : 'Can view' }), rm));
     }
   }
   $('share-btn').addEventListener('click', async () => { await flushSave(); renderShares(); $('share-dialog').showModal(); });
@@ -169,6 +191,18 @@
       const r = await api('POST', `/api/docs/${current.id}/share`, { email: $('share-email').value, role: $('share-role').value });
       current.shares = r.shares; $('share-email').value = ''; renderShares(); toast('Access updated');
     } catch (err) { fail(err); }
+  });
+
+
+  // Cursor glow: track the pointer inside interactive items so CSS can draw a spotlight there.
+  const GLOW = '.doclist li.open, .nav-item, .sidebar button, .toolbar button, .editorbar button, .login-card button';
+  document.addEventListener('mousemove', (e) => {
+    const t = e.target.closest && e.target.closest(GLOW);
+    if (!t) return;
+    t.classList.add('glow');
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    t.style.setProperty('--my', `${e.clientY - r.top}px`);
   });
 
   // ---------- Start ----------

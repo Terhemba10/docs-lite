@@ -9,65 +9,81 @@
 <body>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
-<section id="login-view" class="center" hidden>
-  <form id="login-form" class="card">
-    <h1>Docs Lite</h1>
-    <p class="muted">Sign in with a demo account (password for all: <code>demo1234</code>)</p>
+<section id="login-view" class="login" hidden>
+  <div class="login-art" aria-hidden="true">
+    <div class="sheet s1"><i></i><i></i><i class="short"></i><i></i></div>
+    <div class="sheet s2"><b></b><i></i><i></i><i class="short"></i></div>
+  </div>
+  <form id="login-form" class="login-card">
+    <div class="brand"><span class="logo">D</span> Docs Lite</div>
+    <h1>Sign in to your documents</h1>
+    <p class="muted">Use a demo account. The password for all of them is <code>demo1234</code>.</p>
     <label>Email <input id="login-email" type="email" required autocomplete="username" value="ada@example.com"></label>
     <label>Password <input id="login-password" type="password" required autocomplete="current-password" value="demo1234"></label>
-    <button class="primary" type="submit">Sign in</button>
-    <div class="chips">
-      <button type="button" class="chip" data-email="ada@example.com">Ada</button>
-      <button type="button" class="chip" data-email="ben@example.com">Ben</button>
-      <button type="button" class="chip" data-email="cara@example.com">Cara</button>
+    <button class="primary wide" type="submit">Sign in</button>
+    <div class="chips" aria-label="Demo accounts">
+      <button type="button" class="chip" data-email="ada@example.com">Ada, owner</button>
+      <button type="button" class="chip" data-email="ben@example.com">Ben, editor</button>
+      <button type="button" class="chip" data-email="cara@example.com">Cara, viewer</button>
     </div>
   </form>
 </section>
 
-<section id="list-view" hidden>
-  <header class="bar">
-    <strong>Docs Lite</strong>
+<div id="shell" class="shell" hidden>
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand"><span class="logo">D</span> Docs Lite</div>
+    <button id="new-doc" class="primary wide">+ New document</button>
+    <button id="upload-btn" class="wide">Upload file</button>
+    <input id="upload-input" type="file" accept=".txt,.md,.markdown" hidden>
+    <p class="hint">Supported: .txt, .md, .markdown</p>
+    <nav class="nav">
+      <button class="nav-item active" data-filter="all"><span>All documents</span><em id="count-all"></em></button>
+      <button class="nav-item" data-filter="owned"><span>My documents</span><em id="count-owned"></em></button>
+      <button class="nav-item" data-filter="shared"><span>Shared with me</span><em id="count-shared"></em></button>
+    </nav>
     <span class="grow"></span>
-    <span id="who" class="muted"></span>
-    <button id="logout-btn">Sign out</button>
-  </header>
-  <main class="page">
-    <div class="actions">
-      <button id="new-doc" class="primary">+ New document</button>
-      <button id="upload-btn">Upload .txt / .md</button>
-      <input id="upload-input" type="file" accept=".txt,.md,.markdown" hidden>
-      <span class="muted">Supported uploads: .txt, .md, .markdown (max 500,000 characters)</span>
+    <div class="usercard">
+      <span id="avatar" class="avatar"></span>
+      <div class="who"><strong id="who-name"></strong><small id="who-email" class="muted"></small></div>
     </div>
-    <h2>My documents</h2>
-    <ul id="owned-list" class="doclist"></ul>
-    <h2>Shared with me</h2>
-    <ul id="shared-list" class="doclist"></ul>
-  </main>
-</section>
+    <button id="logout-btn" class="wide">Sign out</button>
+    <span id="who" hidden></span>
+  </aside>
 
-<section id="editor-view" hidden>
-  <header class="bar">
-    <button id="back-btn">&larr; All documents</button>
-    <input id="title" aria-label="Document title" maxlength="120">
-    <span id="role-badge" class="badge"></span>
-    <span id="save-state" class="muted" aria-live="polite"></span>
-    <span class="grow"></span>
-    <button id="share-btn">Share</button>
-  </header>
-  <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting">
-    <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
-    <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-    <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-    <span class="sep"></span>
-    <button data-block="h1" title="Heading 1">H1</button>
-    <button data-block="h2" title="Heading 2">H2</button>
-    <button data-block="p" title="Normal text">Text</button>
-    <span class="sep"></span>
-    <button data-cmd="insertUnorderedList" title="Bulleted list">&bull; List</button>
-    <button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
-  </div>
-  <div class="paper"><div id="editor" contenteditable="true" spellcheck="true" aria-label="Document body"></div></div>
-</section>
+  <main class="main">
+    <section id="list-view" hidden>
+      <header class="pagehead"><h1 id="list-title">All documents</h1></header>
+      <div class="page">
+        <div id="owned-block"><h2>My documents</h2><ul id="owned-list" class="doclist"></ul></div>
+        <div id="shared-block"><h2>Shared with me</h2><ul id="shared-list" class="doclist"></ul></div>
+      </div>
+    </section>
+
+    <section id="editor-view" hidden>
+      <header class="editorbar">
+        <button id="back-btn" class="ghost">&larr; Documents</button>
+        <input id="title" aria-label="Document title" maxlength="120">
+        <span id="role-badge" class="badge"></span>
+        <span id="save-state" class="muted" aria-live="polite"></span>
+        <span class="grow"></span>
+        <button id="share-btn" class="primary">Share</button>
+      </header>
+      <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting">
+        <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <span class="sep"></span>
+        <button data-block="h1" title="Heading 1">H1</button>
+        <button data-block="h2" title="Heading 2">H2</button>
+        <button data-block="p" title="Normal text">Text</button>
+        <span class="sep"></span>
+        <button data-cmd="insertUnorderedList" title="Bulleted list">&bull; List</button>
+        <button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+      </div>
+      <div class="canvas"><div class="paper"><div id="editor" contenteditable="true" spellcheck="true" aria-label="Document body"></div></div></div>
+    </section>
+  </main>
+</div>
 
 <dialog id="share-dialog">
   <form method="dialog" id="share-form">
@@ -78,7 +94,7 @@
       <button class="primary" type="submit" id="share-submit" value="add">Share</button>
     </div>
     <p class="muted">Demo users: ada@example.com, ben@example.com, cara@example.com</p>
-    <ul id="share-list" class="doclist"></ul>
+    <ul id="share-list" class="doclist compact"></ul>
     <div class="row end"><button type="button" id="share-close">Done</button></div>
   </form>
 </dialog>
