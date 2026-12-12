@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: docs-lite
+    runtime: docker
+    plan: free
+    healthCheckPath: /

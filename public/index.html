@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs Lite</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<section id="login-view" class="center" hidden>
+  <form id="login-form" class="card">
+    <h1>Docs Lite</h1>
+    <p class="muted">Sign in with a demo account (password for all: <code>demo1234</code>)</p>
+    <label>Email <input id="login-email" type="email" required autocomplete="username" value="ada@example.com"></label>
+    <label>Password <input id="login-password" type="password" required autocomplete="current-password" value="demo1234"></label>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="chips">
+      <button type="button" class="chip" data-email="ada@example.com">Ada</button>
+      <button type="button" class="chip" data-email="ben@example.com">Ben</button>
+      <button type="button" class="chip" data-email="cara@example.com">Cara</button>
+    </div>
+  </form>
+</section>
+
+<section id="list-view" hidden>
+  <header class="bar">
+    <strong>Docs Lite</strong>
+    <span class="grow"></span>
+    <span id="who" class="muted"></span>
+    <button id="logout-btn">Sign out</button>
+  </header>
+  <main class="page">
+    <div class="actions">
+      <button id="new-doc" class="primary">+ New document</button>
+      <button id="upload-btn">Upload .txt / .md</button>
+      <input id="upload-input" type="file" accept=".txt,.md,.markdown" hidden>
+      <span class="muted">Supported uploads: .txt, .md, .markdown (max 500,000 characters)</span>
+    </div>
+    <h2>My documents</h2>
+    <ul id="owned-list" class="doclist"></ul>
+    <h2>Shared with me</h2>
+    <ul id="shared-list" class="doclist"></ul>
+  </main>
+</section>
+
+<section id="editor-view" hidden>
+  <header class="bar">
+    <button id="back-btn">&larr; All documents</button>
+    <input id="title" aria-label="Document title" maxlength="120">
+    <span id="role-badge" class="badge"></span>
+    <span id="save-state" class="muted" aria-live="polite"></span>
+    <span class="grow"></span>
+    <button id="share-btn">Share</button>
+  </header>
+  <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting">
+    <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+    <span class="sep"></span>
+    <button data-block="h1" title="Heading 1">H1</button>
+    <button data-block="h2" title="Heading 2">H2</button>
+    <button data-block="p" title="Normal text">Text</button>
+    <span class="sep"></span>
+    <button data-cmd="insertUnorderedList" title="Bulleted list">&bull; List</button>
+    <button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+  </div>
+  <div class="paper"><div id="editor" contenteditable="true" spellcheck="true" aria-label="Document body"></div></div>
+</section>
+
+<dialog id="share-dialog">
+  <form method="dialog" id="share-form">
+    <h3>Share this document</h3>
+    <div class="row">
+      <input id="share-email" type="email" placeholder="person@example.com" required>
+      <select id="share-role"><option value="view">Can view</option><option value="edit">Can edit</option></select>
+      <button class="primary" type="submit" id="share-submit" value="add">Share</button>
+    </div>
+    <p class="muted">Demo users: ada@example.com, ben@example.com, cara@example.com</p>
+    <ul id="share-list" class="doclist"></ul>
+    <div class="row end"><button type="button" id="share-close">Done</button></div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
